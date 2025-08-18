@@ -21,6 +21,7 @@ pipeline {
                     sleep 5
                     curl -f http://localhost:8080
                     docker stop $CONTAINER_NAME
+                    docker rm $CONTAINER_NAME
                 '''
             }
         }
