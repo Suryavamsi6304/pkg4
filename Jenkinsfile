@@ -2,7 +2,8 @@ pipeline {
     agent any
 
     environment {
-        PKG_NAME = "${env.JOB_NAME.split('-')[0]}"
+        // Replace '/' with '-' to make a valid Docker name
+        PKG_NAME = "${env.JOB_NAME.split('-')[0].replaceAll('/', '-')}"
     }
 
     stages {
@@ -15,17 +16,11 @@ pipeline {
         stage('Test') {
             steps {
                 sh '''
-                    # Run container in background
-                    docker run -d --name test-${PKG_NAME}-${BUILD_NUMBER} -p 8080:80 ${PKG_NAME}:${BUILD_NUMBER}
-                    
-                    # Wait for nginx to start
+                    CONTAINER_NAME=test-${PKG_NAME}-${BUILD_NUMBER}
+                    docker run -d --name $CONTAINER_NAME -p 8080:80 ${PKG_NAME}:${BUILD_NUMBER}
                     sleep 5
-
-                    # Test by curling the index page
                     curl -f http://localhost:8080
-
-                    # Stop and remove container
-                    docker stop test-${PKG_NAME}-${BUILD_NUMBER}
+                    docker stop $CONTAINER_NAME
                 '''
             }
         }
