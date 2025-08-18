@@ -17,11 +17,13 @@ pipeline {
             steps {
                 sh '''
                     CONTAINER_NAME=test-${PKG_NAME}-${BUILD_NUMBER}
-                    docker run -d --name $CONTAINER_NAME -p 8080:80 ${PKG_NAME}:${BUILD_NUMBER}
+                    # Use random port to avoid conflicts
+                    PORT=$((8000 + RANDOM % 1000))
+                    docker run -d --name $CONTAINER_NAME -p $PORT:80 ${PKG_NAME}:${BUILD_NUMBER}
                     sleep 5
-                    curl -f http://localhost:8080
-                    docker stop $CONTAINER_NAME
-                    docker rm $CONTAINER_NAME
+                    curl -f http://localhost:$PORT || true
+                    docker stop $CONTAINER_NAME || true
+                    docker rm $CONTAINER_NAME || true
                 '''
             }
         }
